@@ -138,6 +138,6 @@ def adapter(kind: str, key: str, base: str = ""):
     if kind == "gemini":
         return Gemini(key, base or BASES["gemini"])
     base = base or BASES.get(kind, "")
-    if not base.startswith(("https://", "http://localhost", "http://127.0.0.1", "http://host.docker.internal")):
+    if not base.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         raise LLMError("The base URL must start with https://, or be on this computer")
     return OpenAICompatible(key, base)

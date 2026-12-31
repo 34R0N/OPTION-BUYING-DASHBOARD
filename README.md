@@ -2,19 +2,44 @@
 
 NIFTY options trading dashboard with one-click call and put buttons, multi broker workspaces, AI market analysis, strategies and risk controls. Paper trading only.
 
-A NIFTY options paper trading workstation. FastAPI backend, Next.js interface, PostgreSQL, Redis. It buys calls and puts on paper only: no code in this repository sends an order to a broker.
+A NIFTY options paper trading workstation. FastAPI backend, Next.js interface, and a local SQLite database. It buys calls and puts on paper only: no code in this repository sends an order to a broker.
 
 ## Start it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+Install these two first:
 
-    docker compose up -d --build
+- [Python](https://www.python.org/downloads/) 3.12 or later. On Windows, tick **Add python.exe to PATH** in the installer.
+- [Node.js](https://nodejs.org) 22 or later.
 
-Open http://localhost:8000 and choose a password. The app starts on simulated prices, labelled SIMULATED on every screen.
+Then choose **Code**, **Download ZIP** on this page and unzip it.
 
-Without Docker, `bash run-local.sh` runs one process on SQLite (Python 3.12+, Node 22). To use another port, start it once with `PORT=8090 bash run-local.sh`; it is remembered.
+### Windows
 
-To update, copy the new files over the old folder and run the same start command. The screens rebuild by themselves, and without Docker your data stays in the `data` folder. With Docker, your data stays in two Docker volumes. Stop with `docker compose down`. `docker compose down -v` deletes it.
+1. Open the unzipped folder, the one that holds `start-windows.bat`.
+2. Double-click `start-windows.bat`. If Windows warns about an unknown publisher, choose **Run**, or **More info** and then **Run anyway**.
+
+### Mac
+
+1. Open the **Terminal** app.
+2. Type `cd `, with a space after it, drag the unzipped folder into the window and press Return.
+3. Run:
+
+       bash run-local.sh
+
+### Linux
+
+1. Open a terminal in the unzipped folder.
+2. Run:
+
+       bash run-local.sh
+
+### On every system
+
+The first start takes a few minutes. When you see "Uvicorn running", open http://localhost:8000 and choose a password. The app starts on simulated prices, labelled SIMULATED on every screen. Keep the window open while you use the app, and press Ctrl+C in it to stop.
+
+**Another port.** Set it once and it is remembered. Mac and Linux: `PORT=8090 bash run-local.sh`. Windows, in Command Prompt inside the folder: `set PORT=8090`, then `start-windows.bat`.
+
+**Update.** Stop the app, copy the new files over the old folder and start it again. The screens rebuild by themselves. Your password, keys and trades stay in the `data` folder.
 
 ## Connect real data
 
@@ -33,13 +58,13 @@ Broker tokens last about a day, so expect to sign in each morning.
 
 ## Alerts from outside
 
-Each button has a private trigger address (Execution Panel, Settings, Show trigger address). A POST to it presses the button. Add `{"id": "..."}` to make retries safe. TradingView cannot reach `localhost`: you need an HTTPS tunnel or server, then set `PUBLIC_URL` and `ALLOWED_HOSTS` in `.env`.
+Each button has a private trigger address (Execution Panel, Settings, Show trigger address). A POST to it presses the button. Add `{"id": "..."}` to make retries safe. TradingView cannot reach `localhost`: you need an HTTPS tunnel or server, then set the `PUBLIC_URL` and `ALLOWED_HOSTS` environment variables when you start the app.
 
 A button can also notify a URL of yours after each paper trade. That is off by default. The request says `"mode": "PAPER"`, but a bridge that ignores this could place a real order, so never point it at a live one.
 
 ## Keep your keys private
 
-- Enter broker and AI keys only in the app. They are encrypted and stored in the `data` folder (or the Docker volume) on your computer, and sent only to the service they belong to.
+- Enter broker and AI keys only in the app. They are encrypted and stored in the `data` folder on your computer, and sent only to the service they belong to.
 - `data` holds both the encrypted keys and `master.key`, which unlocks them. Never upload or share that folder. `.gitignore` keeps it out of Git, but GitHub's drag-and-drop upload ignores `.gitignore`.
 - If a key ever leaks, revoke it at the broker or AI provider. Deleting the file from GitHub is not enough.
 
@@ -50,8 +75,8 @@ A button can also notify a URL of yours after each paper trade. That is off by d
 - **SQUARE OFF ALL** closes both workspaces at current prices. **Emergency stop (hold)** is separate: it stops trading, then closes everything, at the last known price if needed, and marks such trades.
 - **Honest data.** A failed broker feed shows DOWN and blocks entries. It never falls back to the simulator. Simulated and market-data trades have separate accounts and reports.
 - **Fills.** Buys fill at the ask and sells at the bid, plus slippage. A stop that gaps fills at the bid.
-- **LLMs** run in a separate worker with a read-only snapshot. Strike, premium and cited data are checked against that snapshot. Broker figures are included only where you switch it on.
-- **Secrets** are encrypted with `master.key` in the `appdata` volume. Back it up with the database: without it, saved keys cannot be read.
+- **LLMs** get only a read-only snapshot. Strike, premium and cited data are checked against that snapshot. Broker figures are included only where you switch it on.
+- **Secrets** are encrypted with `master.key` in the `data` folder. Back up the whole folder: without it, saved keys cannot be read.
 
 ## Keep up to date
 
@@ -60,6 +85,9 @@ A button can also notify a URL of yours after each paper trade. That is off by d
 
 ## Layout
 
+Larger setups can use PostgreSQL and Redis by setting `DATABASE_URL` and `REDIS_URL`. Neither is needed.
+
+    start.py                    sets everything up and starts the app
     backend/app/engine.py       risk checks, paper fills, exits
     backend/app/market.py       feed state, freshness, reconnection
     backend/app/brokers/        one file per broker, listed in registry.py

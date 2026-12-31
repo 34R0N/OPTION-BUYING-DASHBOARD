@@ -1,4 +1,4 @@
-"""Schema and sessions. Runs on PostgreSQL in Docker and on SQLite for tests and quick local use."""
+"""Schema and sessions. Runs on SQLite by default, or on PostgreSQL when DATABASE_URL is set."""
 from datetime import datetime
 from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, Numeric, String, Text, UniqueConstraint, event, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine

@@ -1,4 +1,4 @@
-import asyncio, logging, time
+import asyncio, logging, mimetypes, time
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
@@ -16,6 +16,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 for noisy in ("httpx", "httpx2", "anthropic", "websockets", "uvicorn.access"):      # their lines can hold URLs with tokens
     logging.getLogger(noisy).setLevel(logging.WARNING)
 log = logging.getLogger("main")
+mimetypes.add_type("text/javascript", ".js")      # some Windows PCs list .js as plain text, which browsers refuse to run
+mimetypes.add_type("text/css", ".css")
 
 
 async def ticker():
