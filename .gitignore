@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+data/
+__pycache__/
+.pytest_cache/
+.env
+*.tsbuildinfo
+next-env.d.ts
+.venv/
+
+# Never commit keys, databases or logs
+.env.*
+!.env.example
+*.key
+*.pem
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.zip
